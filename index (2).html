@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Scientific Camp Assessment</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  --bg-dark: #0a0a0f;
+  --cyan: #00f5ff;
+  --violet: #a855f7;
+  --ai-green: #00ff9d;
+  --glass-bg: rgba(255, 255, 255, 0.03);
+  --glass-border: rgba(255, 255, 255, 0.1);
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--bg-dark);
+  color: #fff;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+.scene {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.scene.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Audio Control */
+.audio-control {
+  position: fixed;
+  top: 30px;
+  right: 30px;
+  width: 50px;
+  height: 50px;
+  background: var(--glass-bg);
+  backdrop-filter: blur(20px);
+  border: 1px solid var(--glass-border);
+  border-radius: 12px;
+  cursor: pointer;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+  box-shadow: 0 0 20px rgba(0, 245, 255, 0.2);
+}
+
+.audio-control:hover {
+  transform: scale(1.05);
+  box-shadow: 0 0 30px rgba(0, 245, 255, 0.4);
+}
+
+.audio-control::before {
+  content: '🔇';
+  font-size: 24px;
+}
+
+.audio-control.unmuted::before {
+  content: '🔊';
+}
+
+/* SCENE 01 - COUNTDOWN */
+#countdown {
+  background: #000;
+}
+
+.countdown-number {
+  font-family: 'Orbitron', monospace;
+  font-size: 15vw;
+  font-weight: 900;
+  color: var(--cyan);
+  text-shadow: 
+    0 0 40px var(--cyan),
+    0 0 80px var(--cyan),
+    0 0 120px rgba(0, 245, 255, 0.5);
+  animation: pulse 1s ease-in-out;
+}
+
+@keyframes pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.1); opacity: 0.9; }
+}
+
+/* SCENE 02 - AI HERO */
+#hero {
+  background: linear-gradient(135deg, #0a0a0f 0%, #1a0f2e 100%);
+  overflow: hidden;
+}
+
+.ai-background {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  background-image: 
+    linear-gradient(rgba(0, 245, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 245, 255, 0.03) 1px, transparent 1px);
+  background-size: 50px 50px;
+  animation: gridMove 20s linear infinite;
+}
+
+@keyframes gridMove {
+  0% { transform: translate(0, 0); }
+  100% { transform: translate(50px, 50px); }
+}
+
+.hero-text {
+  position: relative;
+  z-index: 2;
+  max-width: 900px;
+  padding: 40px;
+  text-align: center;
+}
+
+.hero-text h1 {
+  font-family: 'Orbitron', sans-serif;
+  font-size: clamp(1.8rem, 4vw, 3rem);
+  line-height: 1.6;
+  color: #fff;
+  text-shadow: 0 0 30px rgba(0, 245, 255, 0.5);
+  opacity: 0;
+}
+
+.hero-text h1.typing {
+  opacity: 1;
+}
+
+.cursor {
+  display: inline-block;
+  width: 3px;
+  height: 1.2em;
+  background: var(--cyan);
+  margin-left: 4px;
+  animation: blink 0.8s infinite;
+  vertical-align: middle;
+}
+
+@keyframes blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+/* SCENE 03 - WORKSHOPS */
+#workshops {
+  background: linear-gradient(135deg, #0a0a0f 0%, #0f1a1a 100%);
+}
+
+.workshop-card {
+  background: var(--glass-bg);
+  backdrop-filter: blur(30px);
+  border: 1px solid var(--glass-border);
+  border-radius: 24px;
+  padding: 60px;
+  max-width: 600px;
+  width: 90%;
+  box-shadow: 
+    0 20px 60px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  transform: perspective(1000px) rotateX(0deg) rotateY(0deg);
+  transition: transform 0.3s ease;
+  opacity: 0;
+  transform: scale(0.9) translateY(30px);
+}
+
+.workshop-card.show {
+  opacity: 1;
+  transform: scale(1) translateY(0);
+  transition: all 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.workshop-icon {
+  font-size: 4rem;
+  margin-bottom: 20px;
+  filter: drop-shadow(0 0 20px currentColor);
+}
+
+.workshop-card h2 {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 2.5rem;
+  margin-bottom: 20px;
+  color: var(--cyan);
+}
+
+.workshop-percentage {
+  font-family: 'Orbitron', monospace;
+  font-size: 5rem;
+  font-weight: 900;
+  margin: 30px 0;
+  background: linear-gradient(135deg, var(--cyan), var(--violet));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: 0 0 40px rgba(0, 245, 255, 0.5);
+}
+
+.workshop-card p {
+  font-size: 1.2rem;
+  line-height: 1.8;
+  color: rgba(255, 255, 255, 0.85);
+  margin-bottom: 10px;
+}
+
+/* SCENE 04 - RANKING */
+#ranking {
+  background: linear-gradient(135deg, #0a0a0f 0%, #1a0a2e 100%);
+  flex-direction: column;
+}
+
+.ranking-container {
+  max-width: 800px;
+  width: 90%;
+}
+
+.ranking-item {
+  display: flex;
+  align-items: center;
+  gap: 30px;
+  padding: 30px 40px;
+  background: var(--glass-bg);
+  backdrop-filter: blur(20px);
+  border: 1px solid var(--glass-border);
+  border-radius: 20px;
+  margin-bottom: 20px;
+  opacity: 0;
+  transform: translateX(-50px);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+}
+
+.ranking-item.show {
+  opacity: 1;
+  transform: translateX(0);
+  transition: all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.ranking-medal {
+  font-size: 4rem;
+  filter: drop-shadow(0 0 20px currentColor);
+}
+
+.ranking-info {
+  flex: 1;
+}
+
+.ranking-info h3 {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 1.8rem;
+  margin-bottom: 10px;
+}
+
+.ranking-info p {
+  font-size: 1.1rem;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+/* SCENE 05 & 06 - THANK YOU & OUTRO */
+#thankyou, #outro {
+  background: linear-gradient(135deg, #0a0a0f 0%, #0f0a1a 100%);
+}
+
+.thank-content, .outro-content {
+  max-width: 900px;
+  padding: 60px;
+  text-align: center;
+}
+
+.thank-content h2, .outro-content h2 {
+  font-family: 'Orbitron', sans-serif;
+  font-size: clamp(2rem, 4vw, 3rem);
+  margin-bottom: 40px;
+  color: var(--ai-green);
+  text-shadow: 0 0 30px rgba(0, 255, 157, 0.5);
+}
+
+.thank-content p, .outro-content p {
+  font-size: clamp(1.1rem, 2vw, 1.4rem);
+  line-height: 2;
+  color: rgba(255, 255, 255, 0.9);
+  margin-bottom: 40px;
+}
+
+.thank-section {
+  margin-bottom: 60px;
+  opacity: 0;
+}
+
+.thank-section.show {
+  opacity: 1;
+  transition: opacity 1s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media (max-width: 768px) {
+  .workshop-card {
+    padding: 40px 30px;
+  }
+  
+  .workshop-percentage {
+    font-size: 4rem;
+  }
+  
+  .ranking-item {
+    padding: 20px;
+    gap: 20px;
+  }
+  
+  .ranking-medal {
+    font-size: 3rem;
+  }
+}
+</style>
+</head>
+<body>
+
+<div class="audio-control" id="audioControl"></div>
+
+<!-- SCENE 01: COUNTDOWN -->
+<div class="scene active" id="countdown">
+  <div class="countdown-number" id="countdownNumber">10</div>
+</div>
+
+<!-- SCENE 02: AI HERO -->
+<div class="scene" id="hero">
+  <div class="ai-background"></div>
+  <div class="hero-text">
+    <h1 id="heroText1"></h1>
+    <h1 id="heroText2"></h1>
+    <h1 id="heroText3"></h1>
+  </div>
+</div>
+
+<!-- SCENE 03: WORKSHOPS -->
+<div class="scene" id="workshops">
+  <div class="workshop-card" id="workshopCard">
+    <div class="workshop-icon" id="workshopIcon">🤖</div>
+    <h2 id="workshopTitle">الذكاء الاصطناعي</h2>
+    <div class="workshop-percentage" id="workshopPercentage">90%</div>
+    <p id="workshopDesc"></p>
+  </div>
+</div>
+
+<!-- SCENE 04: RANKING -->
+<div class="scene" id="ranking">
+  <div class="ranking-container">
+    <div class="ranking-item">
+      <div class="ranking-medal">🥇</div>
+      <div class="ranking-info">
+        <h3>الذكاء الاصطناعي</h3>
+        <p>المرتبة الأولى - الماسية</p>
+      </div>
+    </div>
+    <div class="ranking-item">
+      <div class="ranking-medal">🥈</div>
+      <div class="ranking-info">
+        <h3>التصميم</h3>
+        <p>المرتبة الثانية - الذهبية</p>
+      </div>
+    </div>
+    <div class="ranking-item">
+      <div class="ranking-medal">🥉</div>
+      <div class="ranking-info">
+        <h3>التصوير</h3>
+        <p>المرتبة الثالثة - الفضية</p>
+      </div>
+    </div>
+    <div class="ranking-item">
+      <div class="ranking-medal">🏅</div>
+      <div class="ranking-info">
+        <h3>البودكاست</h3>
+        <p>المرتبة الرابعة - البرونزية</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SCENE 05: THANK YOU -->
+<div class="scene" id="thankyou">
+  <div class="thank-content">
+    <div class="thank-section" id="thankAr">
+      <h2>شكرًا جزيلاً</h2>
+      <p>شكرًا جزيلاً لكل من دعا إلى تعلّم اللغة الإنجليزية، لغة العصر، لما لها من دور كبير في فتح آفاق العلم والتواصل وبناء المستقبل.</p>
+    </div>
+    <div class="thank-section" id="thankEn">
+      <h2>Sincere Thanks</h2>
+      <p>Sincere thanks to everyone who encouraged learning English, the language of our time, for its vital role in knowledge, communication, and future opportunities.</p>
+    </div>
+  </div>
+</div>
+
+<!-- SCENE 06: OUTRO -->
+<div class="scene" id="outro">
+  <div class="outro-content">
+    <h2>شكرًا</h2>
+    <p id="outroText1">شكرًا للمسؤولين عن هذا المخيم</p>
+    <p id="outroText2">وشكر خاص لـ<br>طاقم المركب الرياضي الجواري المقارين</p>
+    <p id="outroText3" style="margin-top: 80px; font-size: 2rem; color: var(--cyan);">شكرًا على المشاهدة</p>
+  </div>
+</div>
+
+<script>
+// Audio System
+const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+let audioEnabled = false;
+let ambientSound = null;
+
+const audioControl = document.getElementById('audioControl');
+audioControl.addEventListener('click', () => {
+  audioEnabled = !audioEnabled;
+  audioControl.classList.toggle('unmuted', audioEnabled);
+  if (audioEnabled && audioContext.state === 'suspended') {
+    audioContext.resume();
+  }
+});
+
+// Simple audio functions
+function playTick() {
+  if (!audioEnabled) return;
+  const osc = audioContext.createOscillator();
+  const gain = audioContext.createGain();
+  osc.connect(gain);
+  gain.connect(audioContext.destination);
+  osc.frequency.value = 800;
+  gain.gain.value = 0.1;
+  osc.start();
+  gain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.1);
+  osc.stop(audioContext.currentTime + 0.1);
+}
+
+function playImpact() {
+  if (!audioEnabled) return;
+  const osc = audioContext.createOscillator();
+  const gain = audioContext.createGain();
+  osc.connect(gain);
+  gain.connect(audioContext.destination);
+  osc.frequency.value = 60;
+  gain.gain.value = 0.3;
+  osc.start();
+  gain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+  osc.stop(audioContext.currentTime + 0.5);
+}
+
+// Scene Management
+let currentScene = 0;
+const scenes = ['countdown', 'hero', 'workshops', 'ranking', 'thankyou', 'outro'];
+
+function switchScene(index) {
+  document.querySelectorAll('.scene').forEach(s => s.classList.remove('active'));
+  if (index < scenes.length) {
+    document.getElementById(scenes[index]).classList.add('active');
+    currentScene = index;
+  }
+}
+
+// SCENE 01: Countdown
+let count = 10;
+const countdownEl = document.getElementById('countdownNumber');
+
+const countdownInterval = setInterval(() => {
+  count--;
+  if (count >= 0) {
+    countdownEl.textContent = count;
+    countdownEl.style.animation = 'none';
+    setTimeout(() => countdownEl.style.animation = 'pulse 1s ease-in-out', 10);
+    playTick();
+  }
+  
+  if (count === 0) {
+    setTimeout(() => {
+      playImpact();
+      clearInterval(countdownInterval);
+      startHeroScene();
+    }, 1000);
+  }
+}, 1000);
+
+// SCENE 02: Hero with Typewriter
+function startHeroScene() {
+  switchScene(1);
+  
+  const texts = [
+    { el: document.getElementById('heroText1'), text: 'مرحبًا، أنا أحد المشاركين في المخيم العلمي للشباب', delay: 0 },
+    { el: document.getElementById('heroText2'), text: 'أقدم لكم تجربتي لهذا المخيم عبر هذا المشروع', delay: 7000 },
+    { el: document.getElementById('heroText3'), text: 'أتمنى أن ينال إعجابكم ويرتقي لتطلعاتكم', delay: 14000 }
+  ];
+  
+  texts.forEach((item, index) => {
+    setTimeout(() => {
+      typeWriter(item.el, item.text, 50, index === texts.length - 1);
+    }, item.delay);
+  });
+}
+
+function typeWriter(element, text, speed, isLast) {
+  element.classList.add('typing');
+  let i = 0;
+  const cursor = document.createElement('span');
+  cursor.className = 'cursor';
+  element.appendChild(cursor);
+  
+  const interval = setInterval(() => {
+    if (i < text.length) {
+      element.insertBefore(document.createTextNode(text.charAt(i)), cursor);
+      i++;
+    } else {
+      clearInterval(interval);
+      if (isLast) {
+        setTimeout(() => {
+          cursor.remove();
+          startWorkshopsScene();
+        }, 2000);
+      }
+    }
+  }, speed);
+}
+
+// SCENE 03: Workshops
+const workshops = [
+  { icon: '🤖', title: 'الذكاء الاصطناعي', percent: '90%', desc: 'أفضل ورشة من حيث الأستاذ، التفاعل، التقديم، والفائدة.' },
+  { icon: '🎨', title: 'التصميم', percent: '75%', desc: 'تبسيط ممتاز، تقديم وفائدة جيدة، تفاعل ضعيف.' },
+  { icon: '📷', title: 'التصوير', percent: '50%', desc: 'أسلوب بشوش، كسر رهبة المجال.' },
+  { icon: '🎙️', title: 'البودكاست', percent: '32%', desc: 'شرح زائد للبديهيات، تفاعل نادر، فائدة للمهتمين فقط.' }
+];
+
+let currentWorkshop = 0;
+
+function startWorkshopsScene() {
+  switchScene(2);
+  showWorkshop(0);
+}
+
+function showWorkshop(index) {
+  if (index >= workshops.length) {
+    setTimeout(() => startRankingScene(), 1000);
+    return;
+  }
+  
+  const card = document.getElementById('workshopCard');
+  const ws = workshops[index];
+  
+  card.classList.remove('show');
+  
+  setTimeout(() => {
+    document.getElementById('workshopIcon').textContent = ws.icon;
+    document.getElementById('workshopTitle').textContent = ws.title;
+    document.getElementById('workshopPercentage').textContent = ws.percent;
+    document.getElementById('workshopDesc').textContent = ws.desc;
+    
+    card.classList.add('show');
+    
+    setTimeout(() => {
+      showWorkshop(index + 1);
+    }, 20000);
+  }, 500);
+}
+
+// SCENE 04: Ranking
+function startRankingScene() {
+  switchScene(3);
+  
+  const items = document.querySelectorAll('.ranking-item');
+  items.forEach((item, index) => {
+    setTimeout(() => {
+      item.classList.add('show');
+      playImpact();
+    }, index * 800);
+  });
+  
+  setTimeout(() => startThankYouScene(), 8000);
+}
+
+// SCENE 05: Thank You
+function startThankYouScene() {
+  switchScene(4);
+  
+  setTimeout(() => {
+    document.getElementById('thankAr').classList.add('show');
+  }, 1000);
+  
+  setTimeout(() => {
+    document.getElementById('thankEn').classList.add('show');
+  }, 4000);
+  
+  setTimeout(() => startOutroScene(), 30000);
+}
+
+// SCENE 06: Outro
+function startOutroScene() {
+  switchScene(5);
+  
+  const outroTexts = ['outroText1', 'outroText2', 'outroText3'];
+  outroTexts.forEach((id, index) => {
+    setTimeout(() => {
+      const el = document.getElementById(id);
+      el.style.opacity = '0';
+      el.style.transform = 'translateY(20px)';
+      el.style.transition = 'all 1s ease';
+      setTimeout(() => {
+        el.style.opacity = '1';
+        el.style.transform = 'translateY(0)';
+      }, 100);
+    }, index * 5000);
+  });
+  
+  setTimeout(() => {
+    document.body.style.transition = 'opacity 3s ease';
+    document.body.style.opacity = '0';
+  }, 40000);
+}
+
+// Visibility handling
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && audioContext.state === 'running') {
+    audioContext.suspend();
+  } else if (!document.hidden && audioEnabled) {
+    audioContext.resume();
+  }
+});
+</script>
+
+</body>
+</html>
